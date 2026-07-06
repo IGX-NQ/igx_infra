@@ -1,0 +1,66 @@
+version: '3.8'
+
+services:
+  python-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # Explicitly specify ARM64 platform for M4 Macs
+      platforms:
+        - linux/arm64
+    
+    container_name: python-dev
+    
+    # Keep container running
+    stdin_open: true
+    tty: true
+    
+    # Mount your workspace
+    volumes:
+      # Mount ~/Projects/python to /workspace
+      - ${HOME}/Projects/python:/workspace
+      
+      # Docker socket for Docker-in-Docker
+      - /var/run/docker.sock:/var/run/docker.sock
+      
+      # Persist pip cache to speed up package installations
+      - pip_cache:/home/developer/.cache/pip
+      
+      # Optional: Persist home directory for shell history, config, etc.
+      - dev_home:/home/developer
+    
+    # Port mappings (adjust based on your needs)
+    ports:
+      # Python frameworks
+      - "5000:5000"    # Flask
+      - "8000:8000"    # Django, FastAPI
+      - "8501:8501"    # Streamlit
+      - "3000:3000"    # (if using Node.js tools)
+      - "8080:8080"    # Other services
+    
+    # Environment variables
+    environment:
+      PYTHONUNBUFFERED: "1"
+      SHELL: /bin/zsh
+    
+    # Resource limits (adjust based on your Mac specs)
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 4G
+        reservations:
+          cpus: '2'
+          memory: 2G
+    
+    # Network
+    networks:
+      - dev-network
+
+volumes:
+  pip_cache:
+  dev_home:
+
+networks:
+  dev-network:
+    driver: bridge
